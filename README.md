@@ -93,7 +93,7 @@ patched source on a PC with SDL2 and SDL2_mixer.
   [senquack's rRootage for handhelds](https://github.com/senquack/rRootage-for-Handhelds). The licences of the
   libraries in the program are in `LICENSES-libraries.txt`.
 - **Pinedra GPU** and **Pinedra Collection** are by catallo and their contributors.
-- The port was made by sukoshi1507 with Claude Code.
+- The port was made by sukoshi1507.
 
 ## En français
 
