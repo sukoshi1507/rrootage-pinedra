@@ -56,6 +56,10 @@ Scores are kept in `games/pinedra/rrootage/rr.prf`, on the drive Pinedra Collect
 
 ## Tested
 
+On one MiSTer, automated tests with temporary saves verified that a new record survives
+a restart after game over or stage clear. A lower score kept the record. A truncated file
+restored the defaults.
+
 On one MiSTer, with Pinedra Collection 20261225b, the processor at 1000 MHz and the GPU at 125 MHz: smooth, with
 sound. Not tried: the processor at 800 MHz, a 15 kHz CRT, other resolutions than 640 x 480. Reports are welcome.
 
@@ -71,7 +75,9 @@ and `_Pinedra Collection/rRootage.mgl`. The scores are in `games/pinedra/rrootag
 - SDL 1.2 to SDL2 (window, events, keyboard, controller). The OpenGL drawing is the original's.
 - The barrages are loaded in the order of their names, as on Windows: the stages' bosses depend on it.
 - The projection matrix is taken off its stack each frame (it overflowed after about 30).
-- Scores are also written at each game over, first of all when the game ends, and never half.
+- Scores are saved at game over, after the final boss bonus, and on exit.
+  The game writes a temporary file before replacing the previous one. Truncated files and invalid
+  menu selections fall back to the defaults.
 - Start and Select pause, the shoulder buttons no longer do. A shorter sound buffer.
 
 ## Building

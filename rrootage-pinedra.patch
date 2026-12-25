@@ -1,5 +1,5 @@
 diff --git i/src/attractmanager.c w/src/attractmanager.c
-index b167ead..e711ed7 100644
+index b167ead..3d49b76 100644
 --- i/src/attractmanager.c
 +++ w/src/attractmanager.c
 @@ -28,13 +28,16 @@ int score;
@@ -36,7 +36,19 @@ index b167ead..e711ed7 100644
      initHiScore();
      return;
    }
-@@ -85,8 +89,11 @@ void loadPreference() {
+@@ -79,14 +83,23 @@ void loadPreference() {
+   }
+   hiScore.stage = getw(fp);
+   hiScore.mode = getw(fp);
++  // getw leaves EOF or the error flag set after any incomplete read.
++  if ( feof(fp) || ferror(fp) ||
++       hiScore.stage < 0 || hiScore.stage >= STAGE_NUM ||
++       hiScore.mode < 0 || hiScore.mode >= MODE_NUM ) {
++    initHiScore();
++  }
+   fclose(fp);
+ }
+ 
  // Save preference.
  void savePreference() {
    FILE *fp;
@@ -50,7 +62,7 @@ index b167ead..e711ed7 100644
    putw(VERSION_NUM, fp);
    for ( j=0 ; j<MODE_NUM ; j++ ) {
      for ( i=0 ; i<STAGE_NUM ; i++ ) {
-@@ -96,7 +103,9 @@ void savePreference() {
+@@ -96,7 +109,9 @@ void savePreference() {
    }
    putw(hiScore.stage, fp);
    putw(hiScore.mode, fp);
@@ -61,8 +73,36 @@ index b167ead..e711ed7 100644
  }
  
  static void gotoNextScene() {
+@@ -404,7 +419,6 @@ void initGameoverAtr() {
+ void moveGameover() {
+   int btn = getButtonState();
+   if ( goCnt > 900 || (goCnt > 128 && mnp && (btn & PAD_BUTTON1)) ) {
+-    setHiScore(0);
+     initTitle();
+     return;
+   }
+@@ -453,12 +467,17 @@ void initBossScoreAtr(int bs) {
+ 
+ void moveBossScoreAtr() {
+   int btn = getButtonState();
+-  if ( bsCnt == 128 ) addScore(bsAdd);
++  if ( bsCnt == 128 ) {
++    addScore(bsAdd);
++    if ( status == STAGE_CLEAR ) {
++      setHiScore(1);
++      savePreference();
++    }
++  }
+   if ( bsCnt > 600 || (bsCnt > 160 && mnp && (btn & PAD_BUTTON1)) ) {
+     if ( status != STAGE_CLEAR ) {
+       gotoNextScene();
+     } else {
+-      setHiScore(1);
+       initTitle();
+     }
+     return;
 diff --git i/src/attractmanager.h w/src/attractmanager.h
-index 2e91ea2..c80c998 100644
+index 2e91ea2..9e1a3b6 100644
 --- i/src/attractmanager.h
 +++ w/src/attractmanager.h
 @@ -20,7 +20,7 @@ typedef struct {
@@ -74,6 +114,15 @@ index 2e91ea2..c80c998 100644
  extern int bombUsed, shipUsed;
  
  #define NORMAL_MODE 0
+@@ -40,7 +40,7 @@ int extendShip();
+ int decrementShip();
+ void addLeftBonus();
+ void setClearScore();
+-void setHiScore();
++void setHiScore(int cleard);
+ void showScore();
+ void drawScore();
+ void drawRPanel();
 diff --git i/src/barragemanager.cc w/src/barragemanager.cc
 index 3b40348..70031d6 100644
 --- i/src/barragemanager.cc
@@ -134,7 +183,7 @@ index 3b40348..70031d6 100644
  }
  
 diff --git i/src/rr.c w/src/rr.c
-index beef3a0..48b97a7 100644
+index beef3a0..09d0137 100644
 --- i/src/rr.c
 +++ w/src/rr.c
 @@ -47,13 +47,13 @@ static void initFirst() {
@@ -153,15 +202,16 @@ index beef3a0..48b97a7 100644
  }
  
  int status;
-@@ -102,6 +102,7 @@ void initGame(int stg) {
+@@ -102,6 +102,8 @@ void initGame(int stg) {
  void initGameover() {
    status = GAMEOVER;
    initGameoverAtr();
++  setHiScore(0);
 +  savePreference(); // Keep the scores when the game is ended from outside.
  }
  
  static void move() {
-@@ -250,10 +251,15 @@ int main(int argc, char *argv[]) {
+@@ -250,10 +252,15 @@ int main(int argc, char *argv[]) {
    initTitle();
  
    while ( !done ) {
@@ -180,7 +230,7 @@ index beef3a0..48b97a7 100644
      if ( buttons & PAD_BUTTONP ) {
        if ( !pPrsd ) {
  	if ( status == IN_GAME ) {
-@@ -266,9 +272,6 @@ int main(int argc, char *argv[]) {
+@@ -266,9 +273,6 @@ int main(int argc, char *argv[]) {
      } else {
        pPrsd = 0;
      }
