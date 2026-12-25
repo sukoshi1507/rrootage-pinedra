@@ -4,7 +4,7 @@ A port of [rRootage](https://github.com/abagames/rrootage), Kenta Cho's (ABA Gam
 generated battleships, to the MiSTer: it runs on the ARM and draws through
 [Pinedra GPU](https://github.com/catallo/pinedra-gpu).
 
-**Status: work in progress.** The PC build with SDL2 plays, the ARM build compiles. Not tried on a MiSTer yet.
+**Status: work in progress.** The PC build with SDL2 plays, the ARM build compiles. First starts on a MiSTer work.
 
 ## What the patch changes
 
@@ -12,7 +12,7 @@ generated battleships, to the MiSTer: it runs on the ARM and draws through
 - The barrages are loaded in the order of their names. The original took the disk's order, and the
   stages' bosses depend on it.
 - The projection matrix is taken off its stack each frame (it overflowed after about 30 frames).
-- Scores: `RROOTAGE_PREF` names the file, and they are also written at each game over.
+- Scores: `RROOTAGE_PREF` names the file, and they are also written at each game over, and first of all when the game ends.
 - Start and Select pause; the shoulder buttons no longer do. A shorter sound buffer.
 
 ## Building

@@ -1,5 +1,5 @@
 diff --git i/src/attractmanager.c w/src/attractmanager.c
-index b167ead..e53fc01 100644
+index b167ead..e711ed7 100644
 --- i/src/attractmanager.c
 +++ w/src/attractmanager.c
 @@ -28,13 +28,16 @@ int score;
@@ -36,15 +36,31 @@ index b167ead..e53fc01 100644
      initHiScore();
      return;
    }
-@@ -86,7 +90,7 @@ void loadPreference() {
+@@ -85,8 +89,11 @@ void loadPreference() {
+ // Save preference.
  void savePreference() {
    FILE *fp;
-   int i, j;
+-  int i, j;
 -  if ( NULL == (fp = fopen(PREF_FILE,"wb")) ) return;
-+  if ( NULL == (fp = fopen(prefFile(),"wb")) ) return;
++  int i, j, ok;
++  char tmp[512];
++  // Into a file beside it, which then takes its place: ended halfway, the old scores stay.
++  if ( snprintf(tmp, sizeof(tmp), "%s.new", prefFile()) >= (int)sizeof(tmp) ) return;
++  if ( NULL == (fp = fopen(tmp,"wb")) ) return;
    putw(VERSION_NUM, fp);
    for ( j=0 ; j<MODE_NUM ; j++ ) {
      for ( i=0 ; i<STAGE_NUM ; i++ ) {
+@@ -96,7 +103,9 @@ void savePreference() {
+   }
+   putw(hiScore.stage, fp);
+   putw(hiScore.mode, fp);
+-  fclose(fp);
++  ok = !ferror(fp);
++  if ( fclose(fp) != 0 ) ok = 0;
++  if ( ok ) rename(tmp, prefFile());
+ }
+ 
+ static void gotoNextScene() {
 diff --git i/src/attractmanager.h w/src/attractmanager.h
 index 2e91ea2..c80c998 100644
 --- i/src/attractmanager.h
@@ -118,10 +134,17 @@ index 3b40348..70031d6 100644
  }
  
 diff --git i/src/rr.c w/src/rr.c
-index beef3a0..4986317 100644
+index beef3a0..48b97a7 100644
 --- i/src/rr.c
 +++ w/src/rr.c
-@@ -53,7 +53,7 @@ void quitLast() {
+@@ -47,13 +47,13 @@ static void initFirst() {
+ 
+ // Quit and save preference.
+ void quitLast() {
++  savePreference(); // First: a program whose core went away has little time left.
+   if ( !noSound ) closeSound();
+-  savePreference();
+   closeFoes();
    closeBarragemanager();
    closeSDL();
    SDL_Quit();
