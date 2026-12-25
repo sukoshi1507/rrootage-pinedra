@@ -6,7 +6,7 @@
 # rRootage: github.com/abagames/rrootage at 1a4e316 with rrootage-pinedra.patch (SDL2, see README.md).
 # BulletML's library comes as a Windows binary there; its sources, with the same headers, are in
 # github.com/senquack/rRootage-for-Handhelds at 8aae633 (bulletml-orig_with_double_math).
-# Out: WORKDIR/rrootage-mister/ (the program) and WORKDIR/rrootage-data/ (the game's files).
+# Out: WORKDIR/rrootage-card/, the files as they go onto the MiSTer's card.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(cd "${1:?WORKDIR}" && pwd)
@@ -31,12 +31,17 @@ make -j"$(nproc)" -f /port/Makefile SRC=/w/rrootage-src BML=/w/rrootage-bml/bull
     LDFLAGS="-L/w/runtime/lib -Wl,-rpath-link,/w/runtime/lib -static-libstdc++ -static-libgcc"
 arm-linux-gnueabihf-strip rrootage-obj/rrootage
 '
-rm -rf "$W/rrootage-mister" "$W/rrootage-data"
-mkdir -p "$W/rrootage-mister" "$W/rrootage-data"
-cp "$W/rrootage-obj/rrootage" "$HERE/run.sh" "$HERE/VERSION" "$W/rrootage-mister/"
-cp "$W/rrootage-src/LICENSE.txt" "$W/rrootage-mister/LICENSE-rRootage.txt"
-chmod +x "$W/rrootage-mister/run.sh" "$W/rrootage-mister/rrootage"
-for d in images sounds normal reversible morph simple morph_heavy psy LICENSE.txt; do
-    cp -r "$W/rrootage-src/$d" "$W/rrootage-data/"
+# the card's folders, as the release and update_all's database have them
+C=$W/rrootage-card G=$W/rrootage-card/pinedra/rrootage
+rm -rf "$C"
+mkdir -p "$G/data" "$C/pinedra/cores.d" "$C/_Pinedra Collection"
+cp "$W/rrootage-obj/rrootage" "$HERE/run.sh" "$HERE/VERSION" "$HERE/LICENSE-rRootage.txt" "$HERE/LICENSES-libraries.txt" "$G/"
+chmod +x "$G/run.sh" "$G/rrootage"
+for d in images sounds normal reversible morph simple morph_heavy psy; do
+    cp -r "$W/rrootage-src/$d" "$G/data/"
 done
-ls -l "$W/rrootage-mister"; du -sh "$W/rrootage-data"
+# a line for Pinedra's daemon, and the menu's shortcut
+echo 'p_rRootage|/media/fat/pinedra/rrootage/run.sh' > "$C/pinedra/cores.d/rrootage.txt"
+printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>p_rRootage</setname>\n</mistergamedescription>\n' \
+    'pinedra/config/Pinedra Collection' > "$C/_Pinedra Collection/rRootage.mgl"
+ls -l "$G"; du -sh "$C"
