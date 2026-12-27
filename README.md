@@ -4,6 +4,8 @@
 battleships, running natively on the MiSTer FPGA: the game on the ARM, the picture drawn by
 [Pinedra GPU](https://github.com/catallo/pinedra-gpu).
 
+> **A fan port.** It is made with respect for the independent spirit of the game and the work of its author. Its aim is to help more people discover titles that are usually known only to players in Japan.
+
 ![Two moments of the game](screenshot.png)
 
 *Pictures from the same code built for the PC. [En français plus bas.](#en-français)*
@@ -102,6 +104,8 @@ patched source on a PC with SDL2 and SDL2_mixer.
 - The port was made by sukoshi1507.
 
 ## En français
+
+> **Portage de fan.** Cette adaptation non officielle respecte le caractère indépendant du jeu et le travail de son auteur. Son but est de faire découvrir des titres habituellement connus du seul public japonais.
 
 Portage non officiel de rRootage sur MiSTer, avec Pinedra GPU. Il faut
 [Pinedra Collection](https://github.com/pinedra-collection/collection) déjà installé. Le jeu est gratuit et fourni.
