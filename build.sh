@@ -7,6 +7,7 @@
 # BulletML's library comes as a Windows binary there; its sources, with the same headers, are in
 # github.com/senquack/rRootage-for-Handhelds at 8aae633 (bulletml-orig_with_double_math).
 # Out: WORKDIR/rrootage-card/, the files as they go onto the MiSTer's card.
+# With COLLECTION=1: WORKDIR/rrootage-mister/, the program alone for Pinedra Collection.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(cd "${1:?WORKDIR}" && pwd)
@@ -22,7 +23,7 @@ checkout https://github.com/abagames/rrootage.git 1a4e316f0791b16492597f50242635
 checkout https://github.com/senquack/rRootage-for-Handhelds.git 8aae63384ea89a0dfbfb4b71dc2a148ac13279cc rrootage-bml
 git -C "$W/rrootage-src" apply --whitespace=nowarn "$HERE/rrootage-pinedra.patch"
 
-docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -v "$HERE:/port:ro" -w /w pinedra-arm bash -ec '
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$W:/w" -v "$HERE:/port:ro" -w /w pinedra-arm bash -ec '
 rm -rf rrootage-obj
 make -j"$(nproc)" -f /port/Makefile SRC=/w/rrootage-src BML=/w/rrootage-bml/bulletml-orig_with_double_math \
     OUT=/w/rrootage-obj CC=arm-linux-gnueabihf-gcc CXX=arm-linux-gnueabihf-g++ \
@@ -32,6 +33,14 @@ make -j"$(nproc)" -f /port/Makefile SRC=/w/rrootage-src BML=/w/rrootage-bml/bull
 arm-linux-gnueabihf-strip rrootage-obj/rrootage
 '
 # the card's folders, as the release and update_all's database have them
+# Collection installs the player's assets separately and generates the menu entry.
+if [[ ${COLLECTION:-0} == 1 ]]; then
+    G="$W/rrootage-mister"
+    mkdir "$G"
+    cp "$W/rrootage-obj/rrootage" "$HERE/run.sh" "$HERE/VERSION" "$HERE/LICENSE-rRootage.txt" "$HERE/LICENSES-libraries.txt" "$G/"
+    chmod +x "$G/run.sh" "$G/rrootage"
+    exit 0
+fi
 C=$W/rrootage-card G=$W/rrootage-card/pinedra/rrootage
 rm -rf "$C"
 mkdir -p "$G/data" "$C/pinedra/cores.d" "$C/_Pinedra Collection"
